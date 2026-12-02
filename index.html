@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E7 Round Up Mickleton</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE game for year 7, cheerful, clear
+   IDEA a Cotswold sheep field seen from the wall: every word is a sheep you round up
+   PICTURE the field with wandering word sheep, village scene above it
+   COLOUR grass green, honey stone, barn red, cream paper
+   TYPE Fredoka + Nunito
+   LAYOUT header, task on cream paper, sheep field below; one phone screen */
+:root{color-scheme:light;--g:#7fb24a;--dg:#2f5d2a;--st:#dcb765;--ink:#2a2416;--red:#c8492f;--pa:#fbf3dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--dg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+#app{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:var(--pa)}
+header{background:var(--dg);color:#fff;padding:8px 12px 6px}
+header .row{display:flex;align-items:center;gap:8px}
+h1{font:600 19px/1 Fredoka,sans-serif;margin:0;flex:1}
+#snd{border:0;border-radius:8px;background:#ffffff26;color:#fff;font:700 12.5px Nunito,sans-serif;padding:6px 9px;min-height:30px}
+#stars{font:600 16px Fredoka,sans-serif;white-space:nowrap}
+nav{display:flex;gap:6px;margin-top:7px}
+nav button{flex:1;border:0;border-radius:8px;padding:6px 1px;font:700 12.5px Nunito,sans-serif;background:#ffffff26;color:#fff;min-height:32px}
+nav button.on{background:var(--st);color:var(--ink)}
+#bar{height:5px;background:#ffffff26;border-radius:3px;margin-top:6px}#bar i{display:block;height:100%;background:var(--st);border-radius:3px;width:0;transition:width .3s}
+#stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#prompt{flex:0 1 auto;max-height:56%;overflow:auto;padding:10px 14px 6px}
+#msg{min-height:30px;padding:3px 14px;font-weight:800;text-align:center}
+#msg.ok{color:var(--dg)}#msg.no{color:var(--red)}
+#field{flex:1;min-height:190px;background:radial-gradient(circle at 20% 30%,#8cbd55 0 6px,transparent 7px) 0 0/90px 70px,radial-gradient(circle at 70% 80%,#6fa23d 0 5px,transparent 6px) 0 0/110px 90px,var(--g);border-top:12px solid var(--st);border-image:repeating-linear-gradient(90deg,#dcb765 0 22px,#b8934a 22px 24px,#e6c67c 24px 50px,#b8934a 50px 52px) 12}
+.nf #field,.nf #msg:empty{display:none}.nf #prompt{max-height:none;flex:1}
+.ins{font-weight:800;font-size:17px;margin:0 0 2px}.de{font-size:13px;color:#6b5d3f;margin:0 0 8px}
+svg.sc{display:block;width:100%;max-width:480px;margin:0 auto;border-radius:12px}
+.spot{display:none}.spot.on{display:block}.spot .lab{display:none;font:800 13px Nunito,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:4px;fill:var(--dg)}
+.spot.done circle,.spot.done .n{display:none}.spot.done .lab{display:block}
+.spot circle{fill:#fff;stroke:var(--ink);stroke-width:2}.spot .n{font:800 13px Nunito,sans-serif;text-anchor:middle}
+.spot.pulse circle{fill:var(--st);animation:pu .8s infinite alternate}@keyframes pu{to{stroke-width:6;stroke:var(--red)}}
+.sheep{position:absolute;left:0;top:0;z-index:5;display:flex;align-items:flex-end;border:0;background:none;padding:0;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 3px 0 #0003)}
+.sheep svg{width:50px;height:40px;flex:none;overflow:visible;pointer-events:none}
+.sheep b{background:#fff;color:var(--ink);font:800 16px/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:14px;border:2px solid var(--dg);margin:0 5px 15px 0;white-space:nowrap;position:relative}
+.sheep b::before,.sheep b::after{content:"";position:absolute;bottom:4px;border:7px solid transparent;border-right:0}.sheep b::before{right:-9px;border-left-color:var(--dg)}.sheep b::after{right:-6px;border-left-color:#fff}
+.sheep{flex-direction:row-reverse}.sheep.r{flex-direction:row}.sheep.r svg{transform:scaleX(-1)}.sheep.r b{margin:0 0 15px 5px}
+.sheep.r b::before,.sheep.r b::after{border:7px solid transparent;border-left:0}.sheep.r b::before{right:auto;left:-9px;border-right-color:var(--dg)}.sheep.r b::after{right:auto;left:-6px;border-right-color:#fff}
+.lg{transform-box:fill-box;transform-origin:50% 0;animation:walk .45s infinite alternate ease-in-out}.lg.b{animation-direction:alternate-reverse}
+@keyframes walk{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.sheep.drag .lg{animation-duration:.14s}
+.sheep.drag{cursor:grabbing;z-index:9;scale:1.1;filter:drop-shadow(0 10px 4px #0004)}
+#dog{position:absolute;left:0;top:0;z-index:8;pointer-events:none;width:64px;height:48px}#dog[hidden]{display:none}#dog.still .lg{animation-play-state:paused}#dog.r svg{transform:scaleX(-1)}#dog svg{width:64px;height:48px;overflow:visible}
+.sheep.let b{font-size:22px;padding:2px 11px;margin-bottom:10px}.sheep.let svg{width:38px;height:30px}
+.sheep.shake,.shake{animation:sh .3s}@keyframes sh{25%{translate:-6px 0}75%{translate:6px 0}}
+.say{background:#fff;border-radius:14px;padding:12px 14px;font-size:18px;line-height:2;font-weight:700;box-shadow:0 2px 0 #0001}
+.who{color:var(--red);font-family:Fredoka,sans-serif;margin-right:4px}
+.slot{display:inline-block;min-width:4.4em;min-height:1.5em;line-height:1.4;border-bottom:3px dashed #b08a3a;text-align:center;margin:0 3px;color:var(--dg);font-weight:800;vertical-align:bottom}
+.slot.f{border-bottom-style:solid;border-color:var(--dg)}.slot.cap{text-transform:capitalize}.slot.s{min-width:1.3em;margin:0 2px;font-size:22px}
+.vb{color:#6b5d3f;font-weight:500}
+.line{text-align:center;margin-top:8px}
+.mail{background:#fff;border-radius:12px;padding:10px 14px;font-size:15.5px;box-shadow:0 2px 0 #0001}.mail p{margin:0 0 7px}
+.mail .hd{font-size:13px;color:#6b5d3f;border-bottom:1px solid #e6dcc0;padding-bottom:5px;margin-bottom:7px}
+mark{background:#ffe08a;border-radius:4px;padding:0 2px;color:inherit}
+.pens{display:flex;gap:8px;position:sticky;bottom:0;background:var(--pa);z-index:2;padding-top:8px}.pen{flex:1;border:3px dashed var(--dg);border-radius:12px;padding:6px 8px;font-weight:800;min-height:48px;font-size:15px}
+.pen.no{border-color:var(--red)}.pen.no span{background:var(--red)}@keyframes pop{40%{scale:1.35}}.pop,.slot.f,.pen span,.spot.done .lab{animation:pop .35s}.spot.done .lab{transform-box:fill-box;transform-origin:center}
+.pen span{display:inline-block;background:var(--dg);color:#fff;border-radius:99px;padding:1px 9px;margin:2px;font-size:14px}
+.card{max-width:520px;margin:0 auto}.card h2{font:600 26px/1.1 Fredoka,sans-serif;margin:8px 0 10px;text-wrap:balance}
+.card p{margin:0 0 10px}.fact{background:#fff;border-left:0;border-radius:14px;padding:12px 14px;box-shadow:0 2px 0 #0001}
+.go{display:block;width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;font:600 19px Fredoka,sans-serif;padding:13px;margin-top:12px;min-height:48px;cursor:pointer}
+.go.sec{background:var(--dg)}.go:focus-visible,nav button:focus-visible,.chip:focus-visible{outline:3px solid var(--st);outline-offset:2px}
+input,textarea{font:700 17px Nunito,sans-serif;border:2px solid #b08a3a;border-radius:10px;padding:6px 10px;color:var(--ink);background:#fff}
+#in{width:9.5em;text-align:center}textarea{width:100%;height:150px;font-weight:500;line-height:1.5;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{border:0;background:var(--st);border-radius:99px;padding:8px 12px;font:700 14px Nunito,sans-serif;color:var(--ink);min-height:36px}
+.chk{list-style:none;padding:0;margin:8px 0;font-weight:700}.chk li::before{content:"○ ";color:#b08a3a}.chk li.y{color:var(--dg)}.chk li.y::before{content:"● "}
+.mapw{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 0 #0001}.map{width:138px;flex:none}
+.pl circle{fill:#9aa59a;stroke:#fff;stroke-width:2}.pl text{font:700 15px Nunito,sans-serif;fill:#5d6b5d}.mc{font:800 12px Nunito,sans-serif;fill:#2a2416}.mn{font:800 16px Nunito,sans-serif;fill:#2f5d2a;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.mapl{display:flex;flex-direction:column;gap:6px}.mapl b{font:600 17px Fredoka,sans-serif}.mapl span{display:flex;flex-wrap:wrap;gap:4px}.mapl i{font-style:normal;font-weight:700;font-size:12.5px;border:2px solid #b08a3a;border-radius:99px;padding:1px 8px;color:#6b5d3f}.mapl i.y{background:var(--dg);border-color:var(--dg);color:#fff}.mapl small{font-size:13px;line-height:1.3}.mapl small.de{margin:0}
+ul.q{margin:4px 0 0;padding-left:20px;font-size:15px}
+@media(min-width:900px){#app{max-width:1240px}#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#prompt{grid-column:1;grid-row:1;max-height:none;padding:22px 26px 8px}#msg{grid-column:1;grid-row:2;min-height:52px;font-size:19px}#field{grid-column:2;grid-row:1/3;min-height:0}
+.nf #prompt{grid-column:1/3}.ins{font-size:20px}.de{font-size:14.5px}.say{font-size:21px}.mail{font-size:17px}.sheep b{font-size:18px}h1{font-size:22px}nav button{font-size:14px}}
+@media(max-height:620px){.de{display:none}.ins{font-size:16px;margin-bottom:6px}svg.sc{max-width:300px}}
+</style></head><body>
+<div id="app">
+<header><div class="row"><h1>Round Up, Mickleton!</h1><button id="snd" type="button"></button><span id="stars">★ 0</span></div>
+<nav id="nav"><button>1 Village</button><button>2 Email</button><button>3 Ever?</button><button>4 Forum</button><button>5 Pro ★</button></nav>
+<div id="bar"><i></i></div></header>
+<div id="stage"><div id="prompt"></div><div id="msg"></div><div id="field"></div></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage'),field=$('#field'),P=$('#prompt'),M=$('#msg');
+let S=[],cur={},I=0,stars=0,last=0,busy=0;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ins=(e,d)=>`<p class="ins">${e}</p><p class="de">${d}</p>`;
+const msg=(t,c)=>{M.textContent=t;M.className=c||''};
+let AC,snd=1,streak=0;try{snd=localStorage.e7snd!=='0'}catch(e){}
+const beep=(f,d,t=0,ty='sine')=>{if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const s=AC.currentTime+t;g.gain.setValueAtTime(.1,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}catch(e){}};
+const say=t=>{if(!snd)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- scene ---------- */
+const SP=[['church',62,34],['pub',300,172],['farm',205,28],['shop',190,176],['wood',296,22],['field',318,100],['road',30,133],['crossroads',120,133],['track',248,96],['gate',61,158],['van',224,112],['farmer',165,84]];
+const scene=(act,pulse)=>`<svg class="sc" viewBox="0 0 360 210" role="img" aria-label="A village in the Cotswolds">
+<rect width="360" height="210" fill="#cfe8f3"/><path d="M0 70Q90 30 180 62T360 50V210H0Z" fill="#a5cc74"/><path d="M0 95Q120 80 360 92V210H0Z" fill="#7fb24a"/>
+<rect x="0" y="126" width="360" height="14" fill="#8c8c88"/><rect x="113" y="72" width="14" height="138" fill="#8c8c88"/><path d="M0 133H360M120 72V210" stroke="#fff" stroke-width="1.5" stroke-dasharray="7 7"/>
+<path d="M268 62Q240 80 236 126" stroke="#a9824a" stroke-width="6" fill="none"/>
+<rect x="40" y="38" width="12" height="34" fill="#e2c27a"/><path d="M38 38L46 20L54 38Z" fill="#8a6a3a"/><rect x="52" y="52" width="28" height="20" fill="#e2c27a"/><path d="M50 52L66 41L82 52Z" fill="#8a6a3a"/><rect x="63" y="60" width="6" height="12" rx="3" fill="#5a4426"/>
+<g fill="#3f7a36"><circle cx="270" cy="50" r="12"/><circle cx="286" cy="42" r="12"/><circle cx="302" cy="50" r="12"/><circle cx="318" cy="43" r="12"/><circle cx="334" cy="52" r="12"/></g>
+<rect x="282" y="84" width="72" height="34" rx="4" fill="#bfe085" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="5 3"/><g fill="#fff"><circle cx="296" cy="96" r="3.5"/><circle cx="340" cy="108" r="3.5"/><circle cx="330" cy="92" r="3.5"/></g>
+<rect x="185" y="50" width="40" height="24" fill="#c8492f"/><path d="M181 50L205 36L229 50Z" fill="#7a2c1c"/><rect x="200" y="60" width="10" height="14" fill="#5a2015"/>
+<rect x="146" y="92" width="8" height="15" rx="2" fill="#2f5d8a"/><circle cx="150" cy="88" r="4.5" fill="#f0c9a0"/><rect x="144" y="82" width="12" height="3" rx="1" fill="#5a4426"/>
+<rect x="180" y="118" width="36" height="15" rx="3" fill="#fff" stroke="#2a2416"/><rect x="205" y="121" width="8" height="6" fill="#9cc7dd"/><circle cx="188" cy="134" r="3.5" fill="#2a2416"/><circle cx="208" cy="134" r="3.5" fill="#2a2416"/>
+<rect x="272" y="156" width="56" height="32" fill="#e2c27a"/><path d="M268 156L300 141L332 156Z" fill="#6b4a2a"/><path d="M260 150V188" stroke="#2a2416" stroke-width="2"/><rect x="250" y="150" width="20" height="14" fill="#fff" stroke="#2a2416"/><rect x="256" y="153" width="7" height="8" fill="#e0a52c"/>
+<rect x="165" y="162" width="50" height="28" fill="#f3ead2" stroke="#8a6a3a"/><rect x="162" y="158" width="56" height="8" fill="#c8492f"/><path d="M162 162H218" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><rect x="170" y="172" width="16" height="12" fill="#9cc7dd"/>
+<path d="M8 180H112M20 172V188M100 172V188" stroke="#8a6a3a" stroke-width="3"/><path d="M48 170H74V186H48ZM48 170L74 186M48 186L74 170" stroke="#5a4426" stroke-width="2.5" fill="none"/>
+${SP.map(([w,x,y])=>{const n=act.indexOf(w);return`<g class="spot ${n>=0?'on':''} ${pulse?'pulse':''}" data-w="${w}"><circle cx="${x}" cy="${y}" r="11"/><text class="n" x="${x}" y="${y+4.5}">${pulse?'?':n+1}</text><text class="lab" x="${x}" y="${y+5}" text-anchor="${x<70?'start':x>280?'end':'middle'}">${w}</text></g>`}).join('')}</svg>`;
+
+/* ---------- sheep engine ---------- */
+const SH='<svg viewBox="0 0 50 40" aria-hidden="true"><g fill="#2a2416"><rect class="lg" x="15" y="25" width="4" height="13" rx="2"/><rect class="lg b" x="21" y="25" width="4" height="13" rx="2"/><rect class="lg b" x="32" y="25" width="4" height="13" rx="2"/><rect class="lg" x="38" y="25" width="4" height="13" rx="2"/></g><g fill="#fff" stroke="#d6cfbd" stroke-width="1"><circle cx="45" cy="18" r="3.5"/><circle cx="19" cy="17" r="8"/><circle cx="27" cy="12" r="8.5"/><circle cx="36" cy="14" r="8"/><circle cx="40" cy="21" r="7.5"/><circle cx="32" cy="24" r="8"/><circle cx="22" cy="24" r="8"/></g><circle cx="29" cy="18" r="9" fill="#fff"/><ellipse cx="10" cy="17" rx="6.5" ry="8" fill="#2a2416" transform="rotate(-12 10 17)"/><ellipse cx="16" cy="10" rx="4.5" ry="2.2" fill="#2a2416" transform="rotate(28 16 10)"/><circle cx="13" cy="8" r="4" fill="#fff" stroke="#d6cfbd"/><circle cx="8" cy="15" r="1.6" fill="#fff"/></svg>';
+const fb=()=>({l:field.offsetLeft,t:field.offsetTop+12,w:field.offsetWidth,h:field.offsetHeight-12});
+const out=o=>o.y+o.h/2<field.offsetTop||o.x+o.w/2<field.offsetLeft;
+function spawn(label,d={},cls=''){const el=document.createElement('button');el.className='sheep '+cls;el.innerHTML=SH+'<b></b>';el.lastChild.textContent=label;el.setAttribute('aria-label',label);stage.append(el);
+ const f=fb(),o={el,label,d,w:el.offsetWidth,h:el.offsetHeight};let best=-1;
+ for(let k=0;k<14;k++){const x=f.l+8+Math.random()*Math.max(10,f.w-o.w-16),y=f.t+6+Math.random()*Math.max(10,f.h-o.h-12);let m=1e9;for(const s of S)m=Math.min(m,Math.abs(s.x+s.w/2-x-o.w/2)/1.6+Math.abs(s.y-y)*1.6);if(m>best){best=m;o.x=x;o.y=y}}
+ const a=Math.random()*6.28,v=9+Math.random()*8;o.vx=Math.cos(a)*v;o.vy=Math.sin(a)*v*.5;bind(o);S.push(o);return o}
+function home(o,el){o.lock=1;o.el.dataset.u=1;const r=stage.getBoundingClientRect(),t=el.getBoundingClientRect();o.el.style.transition='transform .3s ease-in,opacity .3s';o.el.style.transform=`translate(${t.left-r.left+t.width/2-o.w/2}px,${t.top-r.top+t.height/2-o.h/2}px) scale(.5)`;o.el.style.opacity=.25;setTimeout(()=>kill(o),300)}
+function kill(o){o.el.remove();S=S.filter(s=>s!==o)}
+function clear(){S.forEach(o=>o.el.remove());S=[];if(typeof D!=='undefined')D.c=null}
+function bind(o){const el=o.el;let px,py,ox,oy,t0,lx,ly,lt;
+ el.onpointerdown=e=>{if(busy||o.lock)return;try{el.setPointerCapture(e.pointerId)}catch(_){}o.drag=1;el.classList.add('drag');const r=stage.getBoundingClientRect();ox=e.clientX-r.left-o.x;oy=e.clientY-r.top-o.y;px=lx=e.clientX;py=ly=e.clientY;t0=lt=performance.now();o.vx=o.vy=0};
+ el.onpointermove=e=>{if(!o.drag)return;const r=stage.getBoundingClientRect();o.x=e.clientX-r.left-ox;o.y=e.clientY-r.top-oy;const n=performance.now(),d=Math.max(16,n-lt)/1000;o.vx=.5*o.vx+.5*(e.clientX-lx)/d;o.vy=.5*o.vy+.5*(e.clientY-ly)/d;lx=e.clientX;ly=e.clientY;lt=n};
+ el.onpointerup=el.onpointercancel=e=>{if(!o.drag)return;o.drag=0;el.classList.remove('drag');const sp=Math.hypot(o.vx,o.vy);if(sp>400){o.vx*=400/sp;o.vy*=400/sp}
+  const tap=Math.hypot(e.clientX-px,e.clientY-py)<10&&performance.now()-t0<450,r=stage.getBoundingClientRect();
+  if(tap){if(!o.d.q)say(o.label);cur.tap&&cur.tap(o)}else if(cur.drop)cur.drop(o,e.clientX,e.clientY,out(o))}}
+function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;const f=fb();
+ for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];if(a.drag||b.drag||a.lock||b.lock||out(a)||out(b))continue;const dx=a.x+a.w/2-b.x-b.w/2,dy=a.y+a.h/2-b.y-b.h/2,ox=(a.w+b.w)/2+8-Math.abs(dx),oy=(a.h+b.h)/2+6-Math.abs(dy);
+  if(ox>0&&oy>0){const m=90*dt;if(ox<oy){const s=dx<0?-1:1;a.x+=s*m;b.x-=s*m}else{const s=dy<0?-1:1;a.y+=s*m;b.y-=s*m}}}
+ for(const o of S){if(o.lock)continue;if(!o.drag){if(Math.random()<.008){o.vx+=(Math.random()-.5)*10;o.vy+=(Math.random()-.5)*6}
+  let sp=Math.hypot(o.vx,o.vy)||1;if(sp>18){const k=Math.max(18/sp,1-2.5*dt);o.vx*=k;o.vy*=k}else if(sp<7){o.vx*=1.2;o.vy*=1.2;if(sp<1){o.vx=9;o.vy=3}}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;
+  if(o.x<f.l+6){if(o.x<f.l-8)o.vx=Math.max(o.vx,260);else{o.x=f.l+6;o.vx=Math.abs(o.vx)}}
+  if(o.x>f.l+f.w-o.w-6){o.x=f.l+f.w-o.w-6;o.vx=-Math.abs(o.vx)}
+  if(o.y<f.t){if(o.y<f.t-8)o.vy=Math.max(o.vy,260);else{o.y=f.t;o.vy=Math.abs(o.vy)}}
+  if(o.y>f.t+f.h-o.h){o.y=f.t+f.h-o.h;o.vy=-Math.abs(o.vy)}}
+  o.el.style.transform=`translate(${o.x}px,${o.y}px)`;if(o.vx>3)o.el.classList.add('r');else if(o.vx<-3)o.el.classList.remove('r')}
+ dogTick(dt);requestAnimationFrame(tick)}
+const dog=document.createElement('div');dog.id='dog';dog.innerHTML='<svg viewBox="0 0 64 48" aria-label="Missy the dog"><g fill="#1d1a14"><rect class="lg" x="20" y="30" width="5" height="15" rx="2.5"/><rect class="lg b" x="27" y="30" width="5" height="15" rx="2.5"/><rect class="lg b" x="44" y="30" width="5" height="15" rx="2.5"/><rect class="lg" x="50" y="30" width="5" height="15" rx="2.5"/><path d="M54 24Q64 18 61 8" stroke="#1d1a14" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="26" rx="20" ry="10"/><ellipse cx="14" cy="17" rx="10" ry="9"/><path d="M10 9L12 0L19 8Z"/></g><path d="M19 22Q24 34 32 34L22 36Q14 30 13 24Z" fill="#fff"/><ellipse cx="6" cy="20" rx="6" ry="4.5" fill="#fff"/><circle cx="2" cy="19" r="2" fill="#1d1a14"/><circle cx="12" cy="14" r="1.8" fill="#fff"/></svg>';dog.hidden=true;stage.append(dog);
+const D={x:0,y:0,on:0,c:null},keys={};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=1;if(!D.on){D.on=1;dog.hidden=false;const f=fb();D.x=f.l+f.w/2;D.y=f.t+f.h/2}}
+ else if(e.key===' '&&D.on&&!busy){e.preventDefault();if(D.c){const o=D.c;D.c=null;o.drag=0;o.el.classList.remove('drag');o.vx=20;o.vy=10;const r=stage.getBoundingClientRect();cur.drop&&cur.drop(o,r.left+o.x+o.w/2,r.top+o.y+o.h/2,out(o))}
+  else{let b,bd=90;for(const o of S){if(o.lock)continue;const d=Math.hypot(o.x+o.w/2-D.x-32,o.y+o.h/2-D.y-24);if(d<bd){bd=d;b=o}}if(b){D.c=b;b.drag=1;b.el.classList.add('drag');if(!b.d.q)say(b.label)}}}});
+addEventListener('keyup',e=>{keys[e.key]=0});
+function dogTick(dt){if(!D.on)return;const v=300*dt;D.x+=((keys.ArrowRight||0)-(keys.ArrowLeft||0))*v;D.y+=((keys.ArrowDown||0)-(keys.ArrowUp||0))*v;
+ const kx=(keys.ArrowRight||0)-(keys.ArrowLeft||0);if(kx)dog.classList.toggle('r',kx>0);dog.classList.toggle('still',!kx&&!keys.ArrowUp&&!keys.ArrowDown);
+ D.x=Math.max(0,Math.min(stage.clientWidth-64,D.x));D.y=Math.max(40,Math.min(stage.clientHeight-48,D.y));
+ if(D.c){D.c.x=D.x+32-D.c.w/2;D.c.y=D.y-D.c.h-2}dog.style.transform=`translate(${D.x}px,${D.y}px)`}
+const good=o=>{if(!cur.e){stars++;streak++}else streak=0;cur.e=0;const st=$('#stars');st.textContent='★ '+stars;st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop');beep(660,.12);beep(880,.2,.1);msg(streak&&streak%5===0?streak+' in a row! Fantastic!':['Baa! Right!','Yes!','Good dog, Missy!','Great!'][Math.random()*4|0],'ok')};
+const bad=(o,t)=>{streak=0;beep(170,.22,0,'triangle');cur.e=(cur.e||0)+1;msg(t,'no');if(o){o.el.classList.remove('shake');void o.el.offsetWidth;o.el.classList.add('shake');o.vy=Math.max(o.vy,200)}};
+const win=()=>{busy=1;setTimeout(()=>{busy=0;show(I+1)},1000)};
+
+/* ---------- task types ---------- */
+const K={
+card(t){P.innerHTML=`<div class="card">${t.map?map():''}${t.h}<button class="go" id="go">${t.b||'Go on'}</button></div>`;$('#go').onclick=()=>t.re?(stars=0,show(0)):show(I+1);return{}},
+place(t){P.innerHTML=ins('Drag each word sheep to the right number.','Zieh jedes Wort-Schaf auf die richtige Zahl. Antippen = anhören.')+scene(t.w);shuf(t.w).forEach(w=>spawn(w));let left=t.w.length;
+ return{drop(o,x,y){let b,bd=52;document.querySelectorAll('.spot.on:not(.done)').forEach(g=>{const r=g.firstChild.getBoundingClientRect(),d=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2);if(d<bd){bd=d;b=g}});if(!b)return;
+  if(b.dataset.w===o.label){b.classList.add('done');home(o,b.firstChild);good(o);if(!--left)win()}else{bad(o,'Not here. Try again!');if(cur.e>1)document.querySelector(`.spot[data-w="${o.label}"]`).classList.add('pulse')}}}},
+spell(t){P.innerHTML=ins('What is it? Tap the letter sheep in the right order.','Tippe die Buchstaben in der richtigen Reihenfolge an.')+scene([t.w],1)+`<div class="line">${[...t.w].map(()=>'<span class="slot s"></span>').join('')}</div>`;
+ shuf([...t.w]).forEach(c=>spawn(c,{q:1},'let'));let n=0,ok=1;const sl=P.querySelectorAll('.slot');
+ const go=o=>{if(o.label===t.w[n]){sl[n].textContent=o.label;sl[n].classList.add('f');home(o,sl[n]);msg('');if(++n===t.w.length){cur.e=ok?0:1;good(o);say(t.w);win()}}else{ok=0;bad(o,n?'Not this letter.':'Which letter comes first?')}};
+ return{tap:go,drop:(o,x,y,up)=>up&&go(o)}},
+read(t){P.innerHTML=ins('Read Rob’s email. Is the place in the email? Drag each sheep into the right box.','Steht der Ort in Robs E-Mail? Zieh jedes Schaf in den richtigen Kasten. Achtung: Nicht jedes Wort steht so im Text!')+`<div class="mail" id="mail"><div class="hd">To: alfie@freemail.co.uk · Subject: Hello from the country!</div>${t.h}</div><div class="pens"><div class="pen" id="pen">In the email <b id="cnt">0</b>/6 <i id="got"></i></div><div class="pen no" id="bin">Not in the email <i id="got2"></i></div></div>`;
+ const all=shuf(Object.keys(t.y).concat(t.n));let qi=0,left=all.length,c=0;const fill=()=>{const f=fb(),cap=Math.max(4,Math.floor(f.w*f.h/15000));while(qi<all.length&&S.filter(x=>!x.lock).length<cap)spawn(all[qi++])};fill();
+ return{drop(o,x,y,up){if(!up)return;const pen=$('#pen'),bin=$('#bin'),yes=x<(pen.getBoundingClientRect().right+bin.getBoundingClientRect().left)/2,k=t.y[o.label];
+  if(yes===!!k){if(k){const m=P.querySelector(`[data-k="${k}"]`),k2=document.createElement('mark');k2.innerHTML=m.innerHTML;m.replaceWith(k2);k2.scrollIntoView({block:'nearest'});$('#got').insertAdjacentHTML('beforeend',`<span>${o.label}</span>`);$('#cnt').textContent=++c}else $('#got2').insertAdjacentHTML('beforeend',`<span>${o.label}</span>`);
+   home(o,yes?pen:bin);good(o);setTimeout(fill,350);if(!--left)win()}
+  else bad(o,k?'Look again! It is in the email, maybe in other words.':`Not in Rob’s email: ${o.label}. Read again!`)}}},
+gap(t){const p=t.s.split('_');P.innerHTML=ins(t.i||'Fill the gaps. Drag or tap the right sheep.',t.d||'Fülle die Lücken: Zieh oder tippe die richtigen Schafe.')+`<div class="say">${t.who?`<span class="who">${t.who}:</span>`:''}${p.map((x,i)=>x+(i<t.a.length?`<span class="slot ${!x.trim()||/[.!?]\s*$/.test(x)?'cap':''}"></span>`:'')).join('')}${t.v?` <span class="vb">(${t.v})</span>`:''}</div>`;
+ shuf(t.o).forEach(w=>spawn(w));const sl=P.querySelectorAll('.slot'),done=[];
+ const go=o=>{const i=t.a.findIndex((a,j)=>!done[j]&&a===o.label);if(i>=0){done[i]=1;sl[i].textContent=o.label;sl[i].classList.add('f');home(o,sl[i]);if(done.filter(Boolean).length===t.a.length){good(o);say(P.querySelector('.say').textContent.replace(/^.*?:|\(.*?\)/g,''));win()}else msg('')}
+  else bad(o,t.tip?t.tip:/^ha/.test(o.label)?(/^has/.test(t.a[0])?'he / she / it → has / hasn’t':'I / you / we / they → have / haven’t')+(/n’t/.test(t.a[0])&&!/n’t/.test(o.label)?' · not = n’t':''):t.irr?(cur.e>0?`${t.v} → ${t.a[1]}`:'Careful: irregular verb! (unregelmäßig)'):'have / has + verb-ed')};
+ return{tap:go,drop:(o,x,y,up)=>up&&go(o)}},
+type(t){const p=t.s.split('_');P.innerHTML=ins('Now write it: present perfect.','Schreibe die Form selbst: have / has + Verb.')+`<div class="say">${p[0]}<input id="in" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="present perfect form">${p[1]} <span class="vb">(${t.v})</span></div><button class="go sec" id="go">Check</button>`;
+ const inp=$('#in'),chk=()=>{if(busy)return;if(inp.value.trim().toLowerCase().replace(/\s+/g,' ')===t.a){good();win()}else{bad(null,cur.e>0?'Answer: '+t.a:'have / has + verb-ed (★ be → been, see → seen)');inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake')}};
+ $('#go').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()};return{}},
+order(t){P.innerHTML=ins(t.i||'Build Molly’s sentence. Tap or drag the sheep in the right order.',t.d||'Baue Mollys Satz in der richtigen Reihenfolge.')+`<div class="say">${t.who?`<span class="who">${t.who}:</span>`:''}<span id="built"></span> <span class="slot"></span></div>`;
+ shuf(t.c).forEach(w=>spawn(w));let n=0,ok=1;
+ const go=o=>{if(o.label===t.c[n]){$('#built').textContent+=(n?' ':'')+o.label;home(o,P.querySelector('.slot'));msg('');if(++n===t.c.length){P.querySelector('.slot').remove();cur.e=ok?0:1;good(o);say(t.c.join(' '));win()}}else{ok=0;bad(o,n?'Not yet. What comes next?':'How does the sentence start?')}};
+ return{tap:go,drop:(o,x,y,up)=>up&&go(o)}},
+write(){P.innerHTML=ins('Now you! Write a comment about YOUR home town for the forum “Great places”. 50 words or more.','Schreibe über deinen Ort. Tippe auf einen Satzanfang und schreibe weiter.')+`<ul class="q"><li>What do you like? What don’t you like?</li><li>What are the people like?</li><li>What is your favourite place?</li><li>Where do you go shopping or meet your friends?</li></ul>
+<div class="chips">${['I live in','It’s very','I really like','I don’t like','The people are','My favourite place is','I go shopping','I meet my friends at','because','but','usually','every','at the weekend'].map(c=>`<button class="chip">${c}</button>`).join('')}</div>
+<textarea id="ta" aria-label="Your comment"></textarea><ul class="chk"><li id="c1">50 words: <span id="wc">0</span></li><li id="c2">because / but</li><li id="c3">usually / every … / at the weekend</li></ul>
+<button class="go sec" id="cp">Copy my text</button><button class="go" id="go">Finish</button>`;
+ const ta=$('#ta');try{ta.value=localStorage.e7draft||''}catch(e){}
+ const up=()=>{const v=ta.value,n=(v.trim().match(/\S+/g)||[]).length;$('#wc').textContent=n;$('#c1').className=n>=50?'y':'';$('#c2').className=/\b(because|but)\b/i.test(v)?'y':'';$('#c3').className=/\b(usually|every|at the weekend)\b/i.test(v)?'y':'';try{localStorage.e7draft=v}catch(e){}};
+ ta.oninput=up;up();P.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=ta.value,lk=/^(because|but|usually|every|at the weekend)$/.test(b.textContent);ta.value=v+(v&&!/\s$/.test(v)?' ':'')+b.textContent+' ';if(!lk&&v&&!/[.!?]\s*$/.test(v))msg('Tip: end your sentence with a full stop (.)','');ta.focus();up()});
+ $('#cp').onclick=()=>{navigator.clipboard.writeText(ta.value).then(()=>msg('Copied!','ok'),()=>msg('Mark the text and copy it.','no'))};$('#go').onclick=()=>show(I+1);return{}}
+};
+
+/* ---------- map of Britain: shared progress for this and future games ---------- */
+let MP={};try{MP=JSON.parse(localStorage.e7map||'{}')}catch(e){}
+const mdone=()=>MP.cotswolds||[],mark=n=>{if(!mdone().includes(n)){MP.cotswolds=[...mdone(),n];try{localStorage.e7map=JSON.stringify(MP)}catch(e){}}};
+const PINS=[['London',150,246,'Unit 1'],['Liverpool',93,172,'Unit 3'],['Scotland',98,62,'Unit 4'],['Dublin',42,160,'Ireland']];
+const map=()=>{const d=mdone().length;return`<div class="mapw"><svg class="map" viewBox="0 0 200 296" role="img" aria-label="Map of Britain and Ireland. The Cotswolds are open."><rect width="200" height="296" rx="12" fill="#cfe8f3"/>
+<path d="M95 10L120 14L112 40L135 45L128 75L118 95L135 110L150 150L160 185L172 200L175 222L160 240L168 255L140 262L110 265L80 272L55 285L62 268L88 252L70 245L55 240L62 225L75 215L60 205L70 190L90 188L95 165L88 140L100 120L85 110L80 90L70 95L72 75L60 60L75 45L70 25L85 22Z M30 130L50 125L55 150L50 180L35 195L15 190L8 165L15 140Z" fill="#a5cc74" stroke="#7fb24a" stroke-width="6" stroke-linejoin="round"/>
+${PINS.map(([n,x,y,u])=>`<g class="pl"><circle cx="${x}" cy="${y}" r="6"/><text x="${x>120?x+8:x+10}" y="${x>120?y+20:y+5}" text-anchor="${x>120?'end':'start'}">${n}</text></g>`).join('')}
+<circle cx="118" cy="226" r="15" fill="#fff" stroke="#2f5d2a" stroke-width="2"/><circle cx="118" cy="226" r="11" fill="none" stroke="#dcb765" stroke-width="7" pathLength="5" stroke-dasharray="${d} 5" transform="rotate(-90 118 226)"/>
+<text x="118" y="230" text-anchor="middle" class="mc">${d}/5</text><text x="99" y="218" text-anchor="end" class="mn">Cotswolds</text></svg>
+<div class="mapl"><b>Your map of Britain</b><span>${['Village','Email','Ever?','Forum','Pro'].map((n,i)=>`<i class="${mdone().includes(i+1)?'y':''}">${n}</i>`).join('')}</span><small>London, Liverpool, Scotland and Dublin are still locked. New games will open them.</small><small class="de">Jede geschaffte Stufe füllt den Ring. Die anderen Orte öffnen sich mit neuen Spielen.</small></div></div>`};
+
+/* ---------- content ---------- */
+const T=[],add=(st,k,o)=>T.push({st,k,...o});
+add(1,'card',{map:1,h:`<h2>The word sheep are out!</h2><p>Molly’s dad is ill, and the sheep are all over Mickleton, a village in the Cotswolds. Help Molly and her dog Missy to round them up.</p><div class="fact"><b>How to play</b><br>Drag a sheep with your finger.<br>Tap a sheep to hear the word.<br>First try = one star ★<br>At a computer: arrow keys move Missy the dog, space bar = pick up / put down.</div><p class="de" style="margin-top:8px">Zieh die Schafe mit dem Finger. Tippe ein Schaf an, um das Wort zu hören. Beim ersten Versuch richtig = ein Stern. Am Computer: Pfeiltasten bewegen Missy, Leertaste = Schaf aufnehmen / absetzen.</p>`,b:'Start'});
+add(1,'place',{w:['church','pub','farm','shop','wood','field']});
+add(1,'place',{w:['road','crossroads','track','gate','van','farmer']});
+['church','field','track','wood','crossroads'].forEach(w=>add(1,'spell',{w}));
+add(1,'card',{h:`<h2>Sheep made this place rich</h2><div class="fact"><p>People think the name <b>Cotswolds</b> comes from sheep: “cots” are sheep pens and “wolds” are hills.</p><p>The <b>Cotswold Lion</b> is not a lion. It is a big sheep with long wool. People sold the wool and built big churches with the money.</p></div><p class="de">sheep pen = Schafgehege · wool = Wolle · sold = verkauften · built = bauten</p>`,b:'Next: Rob’s email'});
+add(2,'read',{h:`<p>Hi Alfie,</p><p>Hello from Mickleton! I have never lived in a village before. It’s very different from Fulham.</p><p><span data-k="1">Our house is next to a farm</span>, so I wake up early every morning. The cows are noisy! <span data-k="2">Behind the house there are lots of trees.</span> Wally loves it there.</p><p><span data-k="3">There is only one shop here.</span> <span data-k="4">It’s at the place where the two roads meet.</span> <span data-k="5">The King’s Head is there too. People chat and drink there in the evening.</span></p><p><span data-k="6">On Sunday the bells ring for hours. Molly says the old building with the tower is 600 years old!</span></p><p>I take the school bus every day. I miss the Tube, but Mickleton isn’t so bad.</p><p>Rob</p>`,
+ y:{farm:1,wood:2,shop:3,crossroads:4,pub:5,church:6},n:['harbour','car park','block of flats','traffic lights']});
+add(2,'card',{map:1,h:`<h2>Would you run after a cheese?</h2><div class="fact"><p>Every spring people race down <b>Cooper’s Hill</b> near Gloucester. They run after a big round cheese. The hill is very steep and the cheese is very fast. The winner gets the cheese!</p></div><p class="de">race = rennen · steep = steil · winner = Sieger/in</p><p>Molly wants to know: <b>Have you ever …?</b></p>`,b:'Next: Have you ever …?'});
+const pp=(who,s,a,v,o,irr,st=3,aux=['have','has'])=>add(st,'gap',{who,s,a,v,irr,o:[...aux,...o]});
+pp('Rob','I _ never _ the Cotswolds before.',['have','visited'],'visit',['visited','visit','visiting']);
+pp('Molly','My dad _ _ at the cheese rolling twice.',['has','helped'],'help',['helped','help','helping']);
+pp('Molly','We _ _ the Morris dancers lots of times.',['have','watched'],'watch',['watched','watches','watching']);
+pp('Molly','My sister _ never _ Cooper’s Hill.',['has','climbed'],'climb',['climbed','climb','climbing']);
+pp('Molly','_ you ever _ a cheese down a hill?',['have','chased'],'chase',['chased','chase','chasing']);
+pp('Rob','No! But I _ _ to Wembley once.',['have','been'],'be',['been','was','be'],1);
+pp('Rob','Wally _ never _ a sheep before!',['has','seen'],'see',['seen','saw','see'],1);
+pp('Molly','I _ _ a quad bike lots of times.',['have','ridden'],'ride',['ridden','rode','rided'],1);
+pp('Rob','Wally _ _ bags of rubbish in the wood twice.',['has','found'],'find',['found','finded','find'],1);
+pp('Rob','I _ never _ a real farmer. Only you!',['have','met'],'meet',['met','meeted','meet'],1);
+[['Molly’s mum _ in the pub kitchen lots of times.','has cooked','cook'],['Rob and Molly _ about London twice.','have talked','talk'],['Molly _ to Germany once.','has been','be'],['I _ a fox in London!','have seen','see']].forEach(([s,a,v])=>add(3,'type',{s,a,v}));
+add(3,'card',{map:1,h:`<h2>Have you ever kicked a shin?</h2><div class="fact"><p>On Dover’s Hill near Chipping Campden there are the <b>Cotswold Olimpicks</b>. The first games were in 1612!</p><p>One sport is <b>shin-kicking</b>: two players hold each other and kick. They put straw in their trousers, so it doesn’t hurt so much.</p></div><p class="de">shin = Schienbein · kick = treten · straw = Stroh · hurt = wehtun</p><p>Molly has written a comment for the forum <b>Great places</b>. But the sheep have run away with her words …</p>`,b:'Next: Molly’s comment'});
+[['I live in','Mickleton,','a village','in the Cotswolds.'],['It’s very','quiet,','but','it isn’t boring.'],['I really like','the fields','because','I love animals.'],['I don’t like','the buses','because','they are usually late.'],['My favourite place is','the wood','behind our farm.'],['I meet my friends','at the bus stop','every Saturday.']].forEach(c=>add(4,'order',{c}));
+const lk=(s,a)=>add(4,'gap',{s,a:[a],o:['and','but','so','because'],i:'Which linker is right? Drag or tap.',d:'Welches Bindewort passt?',tip:'and = und · but = aber · so = also, deshalb · because = weil'});
+lk('The village is small, _ it has a great pub.','but');lk('I love the wood _ it is quiet there.','because');lk('There is no cinema, _ we watch films at home.','so');lk('We have a shop _ a post office.','and');lk('I like London, _ life in the country is better.','but');
+add(4,'card',{h:`<h2>Molly’s comment</h2><div class="fact"><p>I live in Mickleton, a village in the Cotswolds. It’s very quiet, <mark>but</mark> it isn’t boring. I really like the fields <mark>because</mark> I love animals. I don’t like the buses <mark>because</mark> they are <mark>usually</mark> late. My favourite place is the wood behind our farm. I meet my friends at the bus stop <mark>every Saturday</mark>.</p></div><p><b>Look:</b> linkers (but, because) and time phrases (usually, every Saturday) make the text better.</p><p class="de">Bindewörter und Zeitangaben machen den Text besser. Jetzt bist du dran, mit deinem Ort!</p>`,b:'My turn'});
+add(4,'write',{});
+add(4,'card',{map:1,h:`<h2>Ready for more?</h2><div class="fact"><p>The <b>Pro level</b> is harder: word riddles, irregular verbs, for and since, adverbs and a phone call.</p></div><p class="de">Das Pro-Level ist schwerer: Worträtsel, unregelmäßige Verben, for/since, Adverbien und ein Telefongespräch.</p>`,b:'Pro level'});
+const W=['pub','crossroads','gate','farmer','van','wood','high street','block of flats','church','field','track','bus stop'];
+[['People meet, chat and drink in a _.','pub'],['Two roads meet at a _.','crossroads'],['You open and close a _ when you go into a field.','gate'],['A _ works with animals and tractors.','farmer'],['A _ is bigger than a car. You can put lots of things in it.','van'],['There are lots of trees in a _.','wood'],['The _ is the street with most of the shops.','high street'],['Lots of people live in a _. It is a big house with many flats.','block of flats']].forEach(([s,x])=>add(5,'gap',{s,a:[x],o:[x,...shuf(W.filter(w=>w!==x)).slice(0,4)],i:'What is it? Drag or tap the right word.',d:'Welches Wort passt zur Erklärung?',tip:'Read the sentence again. Tap a sheep to hear the word.'}));
+add(5,'card',{h:`<h2>Irregular verbs</h2><div class="fact"><p>Some verbs have no <b>-ed</b>:</p><p>buy → <b>bought</b> · do → <b>done</b> · catch → <b>caught</b> · find → <b>found</b> · have → <b>had</b> · meet → <b>met</b> · put → <b>put</b> · ride → <b>ridden</b> · see → <b>seen</b> · speak → <b>spoken</b> · write → <b>written</b></p><p>not: I <b>haven’t</b> seen … · he <b>hasn’t</b> seen …</p></div><p class="de">Unregelmäßige Verben haben eine eigene Form (Buch S. 158). Verneinung: haven’t / hasn’t.</p>`,b:'Go on'});
+const N=['have','has','haven’t','hasn’t'];
+pp('Molly','My dad _ _ a new van.',['has','bought'],'buy',['bought','buyed','buy'],1,5);
+pp('Rob','I _ _ an email to Alfie.',['have','written'],'write',['written','wrote','writed'],1,5);
+pp('Molly','_ you ever _ to a star?',['have','spoken'],'speak',['spoken','spoke','speaked'],1,5);
+pp('Molly’s dad','We _ never _ an accident like this before.',['have','had'],'have',['had','haved','having'],1,5);
+pp('Police','The dogs _ _ two sheep.',['have','caught'],'catch',['caught','catched','catch'],1,5);
+pp('Rob','Molly _ _ in a block of flats. She lives on a farm!',['hasn’t','lived'],'not live',['lived','live','living'],0,5,N);
+pp('Rob','I _ _ my homework yet.',['haven’t','done'],'not do',['done','did','doed'],1,5,N);
+pp('Molly','Wally _ _ his nose in the bushes again!',['has','put'],'put',['put','putted','puts'],1,5);
+[['Molly _ a quad bike lots of times.','has ridden','ride'],['Rob and Alfie _ on the phone twice.','have spoken','speak'],['Missy _ a fox!','has caught','catch'],['I _ three emails.','have written','write']].forEach(([s,a,v])=>add(5,'type',{s,a,v}));
+add(5,'card',{h:`<h2>How long?</h2><div class="fact"><p><b>since</b> + a point in time: since 1850, since August, since last week</p><p><b>for</b> + a period of time: for two months, for ten years</p></div><p class="de">since = seit einem Zeitpunkt · for = seit einem Zeitraum (… lang)</p>`,b:'Go on'});
+[['Molly’s family has had the farm _ 1850.','since'],['Her dad has been a farmer _ thirty years.','for'],['Rob has lived in Mickleton _ August.','since'],['He has had his dog Wally _ two months.','for'],['Rob has known Molly _ last Saturday.','since'],['They have been friends _ a week.','for']].forEach(([s,x])=>add(5,'gap',{s,a:[x],o:['for','since','ago','from'],i:'for or since? Drag or tap.',d:'for oder since?',tip:'since + point in time (since 1850) · for + period (for two months)'}));
+add(5,'card',{h:`<h2>How did Molly do it?</h2><div class="fact"><p>Molly saved three sheep from the river. The newspaper wrote about her!</p><p>An adverb says <b>how</b> somebody does something: quick → <b>quickly</b>, calm → <b>calmly</b>.</p><p>Careful: good → <b>well</b>, hard → <b>hard</b>.</p></div><p class="de">Adverb = wie jemand etwas tut. Meistens Adjektiv + -ly.</p>`,b:'Go on'});
+[['First Molly _ phoned home.','quickly',['quick','quickly','quickness']],['Then she walked _ into the water.','calmly',['calm','calmly','calmed']],['Her dad spoke _ about her.','proudly',['proud','proudly','prouder']],['Some dogs behave _ near sheep.','dangerously',['dangerous','dangerously','danger']],['“Molly did so _!” her dad said.','well',['good','well','goodly']],['The sheep were heavy, so Molly worked _.','hard',['hard','hardly','harder']]].forEach(([s,x,o])=>add(5,'gap',{s,a:[x],o,i:'How? Drag or tap the right word.',d:'Wie? Wähle das Adverb.',tip:'How? → adverb: quick → quickly · good → well · hard → hard'}));
+add(5,'gap',{who:'Rob’s blog',s:'Mickleton is a great place. _ the people are friendly. _ it’s very quiet. _ there are animals everywhere.',a:['firstly,','secondly,','finally,'],o:['firstly,','secondly,','finally,','because'],i:'Put Rob’s reasons in order.',d:'Ordne Robs Gründe: zuerst, zweitens, zum Schluss.',tip:'firstly → secondly → finally'});
+add(5,'card',{h:`<h2>The phone rings …</h2><div class="fact"><p>Rob phones the Taylors’ farm. He wants to talk to Molly, but she is in the fields with the sheep.</p></div><p class="de">Baue das Telefongespräch Satz für Satz.</p>`,b:'Go on'});
+[['Rob',['Hello,','can I talk to','Molly,','please?']],['Mr Taylor',['I’m sorry.','She can’t come','to the phone','right now.']],['Mr Taylor',['Who’s','speaking,','please?']],['Rob',['This is','Rob Blake.']],['Mr Taylor',['Can I','take','a message?']],['Rob',['Yes, please.','Can you tell her','I have found','her dog?']],['Mr Taylor',['Yes, of course.','I’ll give her','your message.']]].forEach(([who,c])=>add(5,'order',{who,c,i:'On the phone: build the sentence.',d:'Am Telefon: Baue den Satz in der richtigen Reihenfolge.'}));
+add(5,'card',{re:1,map:1,h:`<h2>All sheep are home. Well done!</h2><div class="fact"><p>Your stars: <b id="fin"></b></p><p>You can now …</p><ul class="q"><li>name places in the country</li><li>find places in an email</li><li>say what you have (never) done</li><li>write about your home town</li><li>Pro: irregular verbs, adverbs, a phone call</li></ul></div><p class="de">Tipp: Spiel es noch einmal und hol dir mehr Sterne.</p>`,b:'Play again'});
+
+/* ---------- flow ---------- */
+function show(i){const pv=T[I];I=Math.max(0,Math.min(i,T.length-1));const t=T[I];if(pv&&i===T.indexOf(pv)+1){if(t.st>pv.st)mark(pv.st);if(I===T.length-1)mark(5)}clear();msg('');stage.classList.toggle('nf',['card','type','write'].includes(t.k));P.scrollTop=0;cur=K[t.k](t)||{};cur.e=0;
+ const f=$('#fin');if(f)f.textContent='★ '+stars;$('#stars').textContent='★ '+stars;document.querySelectorAll('#nav button').forEach((b,n)=>b.classList.toggle('on',n+1===t.st));$('#bar i').style.width=100*I/(T.length-1)+'%';
+ try{localStorage.e7i=I;localStorage.e7s=stars}catch(e){}}
+document.querySelectorAll('#nav button').forEach((b,n)=>b.onclick=()=>{if(!busy)show(T.findIndex(t=>t.st===n+1))});
+const sb=$('#snd'),su=()=>sb.textContent=snd?'Sound on':'Sound off';su();sb.onclick=()=>{snd=!snd;try{localStorage.e7snd=snd?1:0}catch(e){}su();if(!snd)try{speechSynthesis.cancel()}catch(e){}};
+window.__ru={T,get i(){return I}};
+function start(d){stars=+d.stars||0;show(+d.i||0);requestAnimationFrame(t=>{last=t;tick(t)})}
+let sv={};try{sv={i:localStorage.e7i,stars:localStorage.e7s}}catch(e){}
+window.claude?.hot?.snapshot?.(()=>({i:I,stars}));
+window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d&&d.i!=null?d:sv)):start(window.claude?.hot?.data??sv);
+}
+</script></body></html>
